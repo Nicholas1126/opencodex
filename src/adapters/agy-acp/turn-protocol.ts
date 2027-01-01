@@ -55,6 +55,7 @@ import type { AgyAcpChild, AgyAcpSpawn, TurnWorkspace } from "./process";
 import type { AcpQuotaBannerGate } from "./quota-banner";
 import { retireAgySession, type AgyRecoveryPlan } from "./recovery";
 import type { AccountAttempt, LiveAgy, PromptCount, ResumeFrom, StderrState } from "./session-store";
+import { sanitizeAgySystemPrompt } from "./system-prompt";
 
 /** Model turns only capture client tools: agy's own file, command and subagent tools stay off in every session. */
 const RESTRICT_LOCAL_BUILTINS = true;
@@ -294,7 +295,7 @@ function onAgyInitializeReply(ctx: AgyTurnCtx, r: Record<string, unknown>): void
   ctx.allowsImage = caps.allowsImage === true;
   ctx.supportsResume = caps.supportsResume;
   const systemMode = detectAcpSystemPromptMode(r.agentCapabilities);
-  const system = [acpSystemText(ctx.turn.parsed), ctx.turn.tools.instruction].filter(Boolean).join("\n\n");
+  const system = [sanitizeAgySystemPrompt(acpSystemText(ctx.turn.parsed)), ctx.turn.tools.instruction].filter(Boolean).join("\n\n");
   ctx.systemOnSession = Boolean(system) && systemMode !== undefined;
   ctx.startNewSession = () => sendAgyRequest(ctx, "session/new", id =>
     sessionNewFrame(id, ctx.turn.workspace.dir, ctx.systemOnSession ? system : undefined, ctx.turn.tools.servers, systemMode, ctx.turn.version, RESTRICT_LOCAL_BUILTINS),

@@ -15,6 +15,7 @@ import {
   parseAcpInlineImage,
   type AcpPromptBlock,
 } from "../acp-core/prompt";
+import { sanitizeAgySystemPrompt } from "./system-prompt";
 
 export {
   UnsupportedAcpMediaError as UnsupportedAcpMedia,
@@ -222,7 +223,7 @@ function collectPromptBlocks(parsed: OcxParsedRequest, includeSystem: boolean): 
     }
   };
 
-  const system = includeSystem ? acpSystemPromptText(parsed) : "";
+  const system = includeSystem ? sanitizeAgySystemPrompt(acpSystemPromptText(parsed)) : "";
   if (system) add(fenceSection("System", system), true);
 
   const before = messages.slice(0, Math.max(latestUser, 0));
